@@ -204,6 +204,12 @@ class GatewaySessionAgentMixin:
             provider_sort=pr.get("sort"), provider_require_parameters=pr.get("require_parameters", False),
             provider_data_collection=pr.get("data_collection"),
             session_id=ctx.session_id, platform=platform_key,
+            # The session's workspace folder (its frozen policy cwd), so the agent's own cwd
+            # matches the folder its terminal and context references run in. Memory providers
+            # scope per-repository routing from it (`agent_init_memory_provider` passes it as
+            # `cwd`; e.g. a repository's `.hindsight/config.toml` bank), and subdirectory hints
+            # anchor to it. Messaging sources without a policy keep the launch default (None).
+            cwd=policy.cwd if policy is not None else None,
             user_id=src.user_id, user_id_alt=src.user_id_alt, user_name=src.user_name,
             chat_id=src.chat_id, chat_name=src.chat_name, chat_type=src.chat_type, thread_id=src.thread_id,
             gateway_session_key=ctx.session_key, persistence=getattr(runner, "persistence", None),
